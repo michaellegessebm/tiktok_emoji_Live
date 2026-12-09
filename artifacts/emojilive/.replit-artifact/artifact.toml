@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "EmojiLive"
+description = "A phone-first TikTok LIVE companion that turns viewer emoji comments into animated effects, with simple setup, test mode, and a full-screen sharing stage."
+version = "1.0.0"
+id = "artifacts/emojilive"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18786
+
+[services.development]
+run = "pnpm --filter @workspace/emojilive run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/emojilive", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/emojilive/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18786"
+BASE_PATH = "/"

@@ -1,0 +1,364 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: studio
+    description: EmojiLive browser workspace
+  - name: telegram
+    description: Telegram Mini App authentication
+paths:
+  /telegram/auth:
+    post:
+      operationId: authenticateTelegramMiniApp
+      tags: [telegram]
+      summary: Verify a Telegram Mini App launch and create a signed session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TelegramMiniAppAuthInput"
+      responses:
+        "200":
+          description: Telegram identity verified and session cookie created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelegramMiniAppAuthResult"
+        "400":
+          description: Invalid request
+        "401":
+          description: Telegram launch data is invalid or expired
+        "503":
+          description: Telegram authentication is not configured
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /effects:
+    get:
+      operationId: listEffects
+      tags: [studio]
+      responses:
+        "200":
+          description: Available comment effects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Effect"
+  /studio:
+    get:
+      operationId: getStudio
+      tags: [studio]
+      responses:
+        "200":
+          description: Current browser's saved workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Studio"
+    patch:
+      operationId: updateStudio
+      tags: [studio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudioInput"
+      responses:
+        "200":
+          description: Saved workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Studio"
+  /studio/connect:
+    post:
+      operationId: connectLive
+      tags: [studio]
+      responses:
+        "200":
+          description: Connection attempt completed; check connection status and message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Connection"
+    delete:
+      operationId: disconnectLive
+      tags: [studio]
+      responses:
+        "200":
+          description: Disconnected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Connection"
+  /studio/test:
+    post:
+      operationId: testEffect
+      tags: [studio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EffectInput"
+      responses:
+        "200":
+          description: Explicitly labeled test event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveEvent"
+  /studio/events:
+    get:
+      operationId: getLiveEvents
+      tags: [studio]
+      parameters:
+        - name: after
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        "200":
+          description: New events, current status, and session totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventFeed"
+  /studio/demo-wallet:
+    get:
+      operationId: getDemoWallet
+      tags: [studio]
+      responses:
+        "200":
+          description: Current browser's demo-only wallet and recent activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoWallet"
+  /studio/demo-account:
+    post:
+      operationId: createDemoAccount
+      tags: [studio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemoAccountInput"
+      responses:
+        "200":
+          description: Created a browser-bound, unverified demo account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoWallet"
+  /studio/demo-wallet/topup:
+    post:
+      operationId: topUpDemoCoins
+      tags: [studio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemoTopupInput"
+      responses:
+        "200":
+          description: Added free demo credits with no real payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoWallet"
+  /studio/demo-wallet/payout:
+    post:
+      operationId: requestDemoPayout
+      tags: [studio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemoPayoutInput"
+      responses:
+        "200":
+          description: Recorded a simulated payout request with no funds sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoWallet"
+  /studio/telegram-bot/status:
+    get:
+      operationId: getTelegramBotStatus
+      tags: [studio]
+      responses:
+        "200":
+          description: Telegram bot connection status without exposing credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelegramBotStatus"
+components:
+  schemas:
+    Effect:
+      type: object
+      required: [id, name, emoji, description, category, color]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        emoji: { type: string }
+        description: { type: string }
+        category: { type: string, enum: [Love, Celebration, Energy] }
+        color: { type: string }
+    StudioInput:
+      type: object
+      properties:
+        username: { type: string, maxLength: 24, pattern: '^[A-Za-z0-9_.]*$' }
+        enabledEffectIds:
+          type: array
+          maxItems: 32
+          items: { type: string }
+        duration: { type: integer, minimum: 2, maximum: 8 }
+        intensity: { type: string, enum: [low, medium, high] }
+        soundEnabled: { type: boolean }
+        showUsername: { type: boolean }
+        background: { type: string, enum: [midnight, aurora, transparent] }
+        cooldown: { type: integer, minimum: 1, maximum: 15 }
+        otherEmojisEnabled: { type: boolean }
+    Studio:
+      type: object
+      required: [username, enabledEffectIds, duration, intensity, soundEnabled, showUsername, background, cooldown, otherEmojisEnabled, connection]
+      properties:
+        username: { type: string }
+        enabledEffectIds:
+          type: array
+          items: { type: string }
+        duration: { type: integer }
+        intensity: { type: string, enum: [low, medium, high] }
+        soundEnabled: { type: boolean }
+        showUsername: { type: boolean }
+        background: { type: string, enum: [midnight, aurora, transparent] }
+        cooldown: { type: integer }
+        otherEmojisEnabled: { type: boolean }
+        connection: { $ref: "#/components/schemas/Connection" }
+    Connection:
+      type: object
+      required: [status, message]
+      properties:
+        status: { type: string, enum: [disconnected, connecting, connected, error] }
+        message: { type: string }
+    EffectInput:
+      type: object
+      required: [effectId]
+      properties:
+        effectId: { type: string }
+        emoji: { type: string, maxLength: 40 }
+    LiveEvent:
+      type: object
+      required: [id, effectId, username, comment, source, createdAt]
+      properties:
+        id: { type: integer }
+        effectId: { type: string }
+        username: { type: string }
+        comment: { type: string }
+        source: { type: string, enum: [test, live, demo] }
+        createdAt: { type: string }
+        emoji: { type: string }
+    EventFeed:
+      type: object
+      required: [events, cursor, connection, liveCount, testCount, chatCount]
+      properties:
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/LiveEvent" }
+        cursor: { type: integer }
+        connection: { $ref: "#/components/schemas/Connection" }
+        liveCount: { type: integer }
+        testCount: { type: integer }
+        chatCount: { type: integer }
+    DemoTransaction:
+      type: object
+      required: [id, kind, amount, direction, counterpartyHandle, giftId, createdAt]
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [topup, gift, payout] }
+        amount: { type: integer, minimum: 1 }
+        direction: { type: string, enum: [in, out] }
+        counterpartyHandle: { type: ["string", "null"] }
+        giftId: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+    DemoWallet:
+      type: object
+      required: [registered, handle, balance, depositBalance, giftBalance, transactions]
+      properties:
+        registered: { type: boolean }
+        handle: { type: ["string", "null"] }
+        balance: { type: integer, minimum: 0 }
+        depositBalance: { type: integer, minimum: 0 }
+        giftBalance: { type: integer, minimum: 0 }
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/DemoTransaction"
+    TelegramBotStatus:
+      type: object
+      required: [state, message, username]
+      properties:
+        state: { type: string, enum: [not_configured, starting, polling, blocked, error] }
+        message: { type: string }
+        username: { type: ["string", "null"] }
+    TelegramMiniAppAuthInput:
+      type: object
+      required: [initData]
+      properties:
+        initData: { type: string, minLength: 1, maxLength: 8192 }
+    TelegramMiniAppAuthResult:
+      type: object
+      required: [authenticated]
+      properties:
+        authenticated: { type: boolean, const: true }
+    DemoAccountInput:
+      type: object
+      required: [handle]
+      properties:
+        handle: { type: string, minLength: 1, maxLength: 24, pattern: '^[A-Za-z0-9_.]{1,24}$' }
+    DemoTopupInput:
+      type: object
+      required: [packId]
+      properties:
+        packId: { type: string, enum: [demo-1000] }
+    DemoPayoutInput:
+      type: object
+      required: [amount]
+      properties:
+        amount: { type: integer, minimum: 1, maximum: 10000 }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

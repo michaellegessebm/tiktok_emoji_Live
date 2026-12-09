@@ -1,0 +1,4 @@
+- [TikTok connector compatibility](tiktok-connector.md) — Installed connector typings can differ from README examples; verify the actual event schema.
+- [Stale workflow listeners](stale-workflow-listeners.md) — Failed restarts can coexist with older responsive server children; verify ownership before clearing occupied ports.
+- [Drizzle error wrapping](drizzle-error-wrapping.md) — Inspect nested `cause` values for PostgreSQL SQLSTATE codes when handling conflicts.
+- [Withdrawal balance rule](wallet-withdrawal-rule.md) — Keep deposited credits nonwithdrawable; only credits earned from gifts may be withdrawn.

@@ -1,0 +1,506 @@
+{
+  "id": "eb6715fe-fdbb-44b7-8b97-f5ec508eb01a",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.emoji_studios": {
+      "name": "emoji_studios",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "enabled_effect_ids": {
+          "name": "enabled_effect_ids",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{\"rose\",\"heart\",\"fire\",\"star\",\"party\",\"clap\",\"rocket\",\"diamond\"}'"
+        },
+        "other_emojis_enabled": {
+          "name": "other_emojis_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "duration": {
+          "name": "duration",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 4
+        },
+        "intensity": {
+          "name": "intensity",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'medium'"
+        },
+        "sound_enabled": {
+          "name": "sound_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "show_username": {
+          "name": "show_username",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "background": {
+          "name": "background",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'midnight'"
+        },
+        "cooldown": {
+          "name": "cooldown",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 3
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.emoji_demo_accounts": {
+      "name": "emoji_demo_accounts",
+      "schema": "",
+      "columns": {
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "handle": {
+          "name": "handle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "normalized_handle": {
+          "name": "normalized_handle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "balance": {
+          "name": "balance",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1000
+        },
+        "gift_balance": {
+          "name": "gift_balance",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "emoji_demo_accounts_workspace_id_emoji_studios_id_fk": {
+          "name": "emoji_demo_accounts_workspace_id_emoji_studios_id_fk",
+          "tableFrom": "emoji_demo_accounts",
+          "tableTo": "emoji_studios",
+          "columnsFrom": [
+            "workspace_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "emoji_demo_accounts_normalized_handle_unique": {
+          "name": "emoji_demo_accounts_normalized_handle_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "normalized_handle"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "emoji_demo_accounts_balance_nonnegative": {
+          "name": "emoji_demo_accounts_balance_nonnegative",
+          "value": "\"emoji_demo_accounts\".\"balance\" >= 0"
+        },
+        "emoji_demo_accounts_gift_balance_valid": {
+          "name": "emoji_demo_accounts_gift_balance_valid",
+          "value": "\"emoji_demo_accounts\".\"gift_balance\" >= 0 and \"emoji_demo_accounts\".\"gift_balance\" <= \"emoji_demo_accounts\".\"balance\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.emoji_demo_telegram_links": {
+      "name": "emoji_demo_telegram_links",
+      "schema": "",
+      "columns": {
+        "telegram_user_id": {
+          "name": "telegram_user_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "chat_id": {
+          "name": "chat_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pending_action": {
+          "name": "pending_action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "emoji_demo_telegram_links_workspace_id_emoji_demo_accounts_workspace_id_fk": {
+          "name": "emoji_demo_telegram_links_workspace_id_emoji_demo_accounts_workspace_id_fk",
+          "tableFrom": "emoji_demo_telegram_links",
+          "tableTo": "emoji_demo_accounts",
+          "columnsFrom": [
+            "workspace_id"
+          ],
+          "columnsTo": [
+            "workspace_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "emoji_demo_telegram_links_workspace_id_unique": {
+          "name": "emoji_demo_telegram_links_workspace_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "workspace_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.emoji_demo_transactions": {
+      "name": "emoji_demo_transactions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "from_workspace_id": {
+          "name": "from_workspace_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "to_workspace_id": {
+          "name": "to_workspace_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gift_id": {
+          "name": "gift_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_message_id": {
+          "name": "source_message_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "emoji_demo_transactions_from_workspace_id_emoji_demo_accounts_workspace_id_fk": {
+          "name": "emoji_demo_transactions_from_workspace_id_emoji_demo_accounts_workspace_id_fk",
+          "tableFrom": "emoji_demo_transactions",
+          "tableTo": "emoji_demo_accounts",
+          "columnsFrom": [
+            "from_workspace_id"
+          ],
+          "columnsTo": [
+            "workspace_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "emoji_demo_transactions_to_workspace_id_emoji_demo_accounts_workspace_id_fk": {
+          "name": "emoji_demo_transactions_to_workspace_id_emoji_demo_accounts_workspace_id_fk",
+          "tableFrom": "emoji_demo_transactions",
+          "tableTo": "emoji_demo_accounts",
+          "columnsFrom": [
+            "to_workspace_id"
+          ],
+          "columnsTo": [
+            "workspace_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "emoji_demo_transactions_source_message_id_unique": {
+          "name": "emoji_demo_transactions_source_message_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "source_message_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "emoji_demo_transactions_amount_positive": {
+          "name": "emoji_demo_transactions_amount_positive",
+          "value": "\"emoji_demo_transactions\".\"amount\" > 0"
+        },
+        "emoji_demo_transactions_kind_valid": {
+          "name": "emoji_demo_transactions_kind_valid",
+          "value": "\"emoji_demo_transactions\".\"kind\" in ('demo_topup', 'demo_gift', 'demo_payout')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.emoji_telegram_users": {
+      "name": "emoji_telegram_users",
+      "schema": "",
+      "columns": {
+        "telegram_user_id": {
+          "name": "telegram_user_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "telegram_username": {
+          "name": "telegram_username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chat_id": {
+          "name": "chat_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contact_verified_at": {
+          "name": "contact_verified_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tiktok_handle": {
+          "name": "tiktok_handle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "normalized_tiktok_handle": {
+          "name": "normalized_tiktok_handle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "registration_state": {
+          "name": "registration_state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "emoji_telegram_users_normalized_tiktok_handle_unique": {
+          "name": "emoji_telegram_users_normalized_tiktok_handle_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "normalized_tiktok_handle"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "emoji_telegram_users_registration_state_valid": {
+          "name": "emoji_telegram_users_registration_state_valid",
+          "value": "\"emoji_telegram_users\".\"registration_state\" is null or \"emoji_telegram_users\".\"registration_state\" in ('share_contact', 'tiktok_handle')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.emoji_telegram_studios": {
+      "name": "emoji_telegram_studios",
+      "schema": "",
+      "columns": {
+        "telegram_user_id": {
+          "name": "telegram_user_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "studio_id": {
+          "name": "studio_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "emoji_telegram_studios_studio_id_emoji_studios_id_fk": {
+          "name": "emoji_telegram_studios_studio_id_emoji_studios_id_fk",
+          "tableFrom": "emoji_telegram_studios",
+          "tableTo": "emoji_studios",
+          "columnsFrom": [
+            "studio_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "emoji_telegram_studios_studio_id_unique": {
+          "name": "emoji_telegram_studios_studio_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "studio_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
